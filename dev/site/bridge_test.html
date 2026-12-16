@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;height:100%}#c{width:100vw;height:100vh}</style></head><body>
+<div id="c"></div><script src="ruffle.js"></script>
+<script>
+window.RufflePlayer=window.RufflePlayer||{};
+window.RufflePlayer.config={publicPath:'./',autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,letterbox:'on',scale:'showAll',forceScale:true,warnOnUnsupportedContent:false,logLevel:'warn'};
+const r=window.RufflePlayer.newest();window.P=r.createPlayer();P.style.width='100%';P.style.height='100%';document.getElementById('c').appendChild(P);
+P.load('1123.swf');
+window.fixCap=()=>{for(const e of [P,cv(),P.shadowRoot.getElementById('container')]){if(!e)continue;e.setPointerCapture=()=>{};e.releasePointerCapture=()=>{};e.hasPointerCapture=()=>false}};window.cv=()=>P.shadowRoot.querySelector('canvas');
+window.rect=()=>{const R=cv().getBoundingClientRect(),s=Math.min(R.width/600,R.height/450);return {R,s,ox:(R.width-600*s)/2,oy:(R.height-450*s)/2}};
+window.TG='canvas';window.ENTER=true;window.mouse=(type,gx,gy)=>{const {R,s,ox,oy}=rect(),x=R.left+ox+gx*s,y=R.top+oy+gy*s;
+  const o={clientX:x,clientY:y,screenX:x,screenY:y,bubbles:true,cancelable:true,composed:true,button:0,buttons:type==='down'||type==='move_d'?1:0,pointerId:1,pointerType:'mouse',isPrimary:true};
+  const T=window.TG==='canvas'?cv():window.TG==='host'?P:P.shadowRoot.getElementById('container'); if(window.ENTER&&type==='move'&&!window.__en){window.__en=1;T.dispatchEvent(new PointerEvent('pointerenter',{...o,bubbles:false}));T.dispatchEvent(new PointerEvent('pointerover',o));} if(type==='move'||type==='move_d'){T.dispatchEvent(new PointerEvent('pointermove',o));T.dispatchEvent(new MouseEvent('mousemove',o));}
+  if(type==='down'){T.dispatchEvent(new PointerEvent('pointerdown',o));T.dispatchEvent(new MouseEvent('mousedown',o));}
+  if(type==='up'){T.dispatchEvent(new PointerEvent('pointerup',o));T.dispatchEvent(new MouseEvent('mouseup',o));}};
+window.key=(type,code,k,kc)=>{P.dispatchEvent(new KeyboardEvent(type,{code,key:k,keyCode:kc,which:kc,bubbles:true,cancelable:true,composed:true}))};
+</script></body></html>

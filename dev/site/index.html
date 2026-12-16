@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;height:100%}#c{width:100vw;height:100vh}</style></head><body>
+<div id="c"></div>
+<script src="ruffle.js"></script>
+<script>
+window.RufflePlayer=window.RufflePlayer||{};
+window.RufflePlayer.config={publicPath:'./',autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,letterbox:'on',warnOnUnsupportedContent:false,logLevel:'warn'};
+const r=window.RufflePlayer.newest();const p=r.createPlayer();p.style.width='100%';p.style.height='100%';document.getElementById('c').appendChild(p);
+p.addEventListener('loadedmetadata',()=>console.log('META '+JSON.stringify(p.metadata)));
+p.load('1123.swf').then(()=>console.log('LOAD OK')).catch(e=>console.log('LOAD ERR '+e));
+</script></body></html>
