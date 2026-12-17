@@ -56,6 +56,42 @@ function grab(){                                  // devolve RGBA (150x112) do p
   }catch(e){return null}
 }
 
+/* ---------------- navegação por foco: SÓ na tela inicial (teste de viabilidade) ----------------
+   Reconhece a tela inicial por amostras de cor (assinatura) e destaca um botão; direcional move, A/OK confirma.
+   O cursor virtual e todo o resto continuam funcionando. Desligar: ?nav=0 */
+var NAV_ON=!/[?&]nav=0/.test(location.search);
+var TITLE_SIG=[[298,230,253,197,0],[386,314,251,197,0],[310,278,189,0,128],[314,374,255,9,106],[254,322,255,240,0],[218,342,255,240,0],[378,266,251,197,0],[254,254,255,240,0],[70,238,255,161,25],[162,406,60,60,60],[78,282,254,162,25],[338,234,251,197,0],[198,206,88,190,29],[238,70,255,208,21],[278,370,255,9,106],[226,22,133,218,254],[274,22,127,216,254],[58,402,44,79,101],[94,406,41,84,102],[386,30,111,211,254],[350,22,117,210,253],[206,394,227,227,227],[354,294,189,0,128],[202,290,254,103,180]];                                  // [x,y,r,g,b] em coords do palco; tolerância 36 por canal
+var TITLE_BTNS=[{n:'START GAME',x:506,y:136},{n:'HIGH SCORES',x:506,y:193},{n:'HOW TO PLAY',x:506,y:251}];   // MORE GAMES fica de fora (abre site externo)
+var nav={on:false,hits:0,idx:0,block:0,score:0,el:null};
+function titleScore(d){
+  var ok=0;
+  for(var i=0;i<TITLE_SIG.length;i++){var q=TITLE_SIG[i],o=((q[1]>>2)*GRW+(q[0]>>2))*4;
+    if(Math.abs(d[o]-q[2])<=36&&Math.abs(d[o+1]-q[3])<=36&&Math.abs(d[o+2]-q[4])<=36)ok++}
+  return ok/TITLE_SIG.length;
+}
+function navScan(){
+  if(!NAV_ON||!cv)return;
+  var d=grab();if(!d)return;
+  nav.score=titleScore(d);
+  nav.hits=nav.score>=.85?Math.min(3,nav.hits+1):Math.max(0,nav.hits-1);
+  nav.on=nav.hits>=2;
+}
+function navMove(dir){cur.active=0;nav.idx=(nav.idx+dir+TITLE_BTNS.length)%TITLE_BTNS.length}
+function navActivate(now){var b=TITLE_BTNS[nav.idx];nav.hits=0;nav.on=false;nav.block=now+900;tapAt(b.x,b.y)}
+function navDraw(now){
+  if(!nav.el){
+    var st=document.createElement('style');st.textContent='@keyframes fpulse{0%,100%{box-shadow:0 0 0 3px #0b1636,0 0 18px 6px #ffd60a}50%{box-shadow:0 0 0 3px #0b1636,0 0 6px 2px #ffd60a}}';document.head.appendChild(st);
+    nav.el=document.createElement('div');nav.el.style.cssText='position:fixed;left:0;top:0;z-index:85;pointer-events:none;display:none;border:4px solid #ffd60a;border-radius:14px;animation:fpulse 1s ease-in-out infinite';
+    document.body.appendChild(nav.el);
+  }
+  var show=nav.on&&!cur.active&&now>nav.block&&cv;
+  if(!show){nav.el.style.display='none';return}
+  var r=stageRect(),b=TITLE_BTNS[nav.idx],w=178*r.s,h=42*r.s;
+  nav.el.style.display='block';nav.el.style.width=w+'px';nav.el.style.height=h+'px';
+  nav.el.style.transform='translate('+(r.x+b.x*r.s-w/2)+'px,'+(r.y+b.y*r.s-h/2)+'px)';
+}
+setInterval(navScan,400);
+
 /* ---------------- avisos na tela ---------------- */
 var toastT=0;
 function toast(t,ms){var e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){e.style.opacity=0},ms||2600)}
@@ -71,6 +107,11 @@ var remoteEnter=false;
 function onRealKey(e){
   if(e.__syn||!e.isTrusted)return;
   var down=e.type==='keydown',kc=e.keyCode;
+  if(nav.on&&kc===461)return;                      // na tela inicial, Voltar fica com o sistema (sai do app) em vez de apertar botões do jogo
+  if(nav.on&&(kc===38||kc===40||kc===13)){         // tela inicial: setas movem o foco, OK confirma
+    e.preventDefault();e.stopImmediatePropagation();
+    if(down&&!e.repeat){if(kc===13){if(!cur.active)navActivate(performance.now())}else navMove(kc===40?1:-1)}
+    return;}
   if(kc===461||e.code==='Escape'){                 // Voltar do controle remoto / Esc = pausar (não fecha o app)
     e.preventDefault();e.stopImmediatePropagation();if(down&&!e.repeat)pause();return;}
   if(kc===403){e.preventDefault();if(down&&!e.repeat)toggleScheme();return;}   // botão vermelho
@@ -103,13 +144,20 @@ function frame(now){
     var bomb=B(g,0)||B(g,1)||B(g,2),edge=function(i){var v=B(g,i),e=v&&!pb[i];pb[i]=v;return e};
     var eBomb=false;{var v=bomb,e=v&&!pb.bomb;pb.bomb=v;eBomb=e}
     var eStart=edge(9),eSel=edge(8),eY=edge(3);
-    if(eStart)pause();
+    /* tela inicial: direcional move o foco; A/X/Start confirma (cursor ativo => A clica no cursor, como antes) */
+    if(nav.on){
+      var nU=up&&!lb,nD=dn&&!lb,nA=B(g,0)||B(g,2)||B(g,9);
+      if(nU&&!pb.nU)navMove(-1);if(nD&&!pb.nD)navMove(1);
+      if(nA&&!pb.nA&&!cur.active)navActivate(now);
+      pb.nU=nU;pb.nD=nD;pb.nA=nA;
+    }
+    if(eStart&&!nav.on)pause();
     if(eSel||eY)toggleScheme();
     /* cursor: analógico direito (sempre) ou LB + direcional */
     var mx=rx,my=ry;
     if(lb){mx+=(rt?1:0)-(lf?1:0)+dz(ax)*0;my+=(dn?1:0)-(up?1:0)}
     if(mx||my){cur.x=Math.max(0,Math.min(GW,cur.x+mx*dt*430));cur.y=Math.max(0,Math.min(GH,cur.y+my*dt*430));cur.active=1;curMoved=true}
-    if(!lb){
+    if(!lb&&!nav.on){
       /* teclas conforme o esquema */
       var slot=n;
       if(scheme==='1P'){
@@ -136,6 +184,7 @@ function frame(now){
     if(clickEdge==='down'){ptr('pointermove',cur.x,cur.y);btnDown=true;cur.down=true;ptr('pointerdown',cur.x,cur.y)}
     else if(clickEdge==='up'||(!cur.active&&cur.down)){btnDown=false;cur.down=false;ptr('pointerup',cur.x,cur.y)}
   }
+  navDraw(now);
   applyKeys(want,now);
 }
 
@@ -200,5 +249,5 @@ function ready(){
 if(typeof WebAssembly!=='object'){$('stmsg').textContent='Este aparelho nao suporta WebAssembly.'}
 else if(!window.RufflePlayer||!window.__WASM_URL||!window.__SWF_URL){log('ERRO: arquivos do jogo incompletos',1)}
 else ready();
-window.__bomb={grab:grab,get scheme(){return scheme},toggleScheme:toggleScheme,pause:pause,tapAt:tapAt,cur:cur,sendKey:sendKey};
+window.__bomb={grab:grab,nav:nav,navScan:navScan,get scheme(){return scheme},toggleScheme:toggleScheme,pause:pause,tapAt:tapAt,cur:cur,sendKey:sendKey};
 })();

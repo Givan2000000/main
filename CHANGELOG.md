@@ -10,6 +10,7 @@ Formato: mais recente primeiro. Mudanças de comportamento do jogo/app devem ser
 ### Documentação
 - `PROJECT_STATUS.md`: pausa confirmada (PAUSE de novo retoma), tela de resultado "YOUR SCORE" mapeada, estado da branch `wip/pixel-grab`.
 ### Branches
+- `wip/title-focus` (não mesclada; **não testada na TV**): navegação por foco **só na tela inicial** — destaque amarelo em START GAME / HIGH SCORES / HOW TO PLAY, direcional ↑/↓ move, A/X/Start/OK confirma, Voltar do controle remoto fica com o sistema na tela inicial. Cursor virtual e demais funções inalteradas. `?nav=0` desliga; `?pd=0` desliga a leitura de pixels. Testado em Chromium headless com gamepad falso (`dev/headless/navtest.mjs`).
 - `wip/pixel-grab` (não mesclada): `__bomb.grab()` — leitura de pixels do palco com `preserveDrawingBuffer` (`?pd=0` desliga). Experimental, não testada na TV.
 
 ## [1.0.0] — 2026-12-16

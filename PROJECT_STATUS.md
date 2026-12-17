@@ -21,6 +21,13 @@ Referência do outro projeto do autor (repositório `bomb-it-remake`): TV LG 55U
 
 Regras permanentes em [`CLAUDE.md`](CLAUDE.md); histórico em [`CHANGELOG.md`](CHANGELOG.md). Sincronizar com `tools/sync.sh`.
 
+## Teste de viabilidade: navegação por foco só na tela inicial (branch `wip/title-focus`)
+
+- **Resultado em Chromium headless: viável.** A tela inicial é reconhecida por 24 amostras de cor (pré-carga e as outras 9 telas pontuam 0–0,17; título 0,92–1,0). Destaque, ↑/↓, A e cursor virtual funcionam (`dev/headless/navtest.mjs`).
+- **Limitações/riscos:** nunca rodado na TV (custo de `preserveDrawingBuffer` + leitura de ~2,5 Hz no Chromium 94 é a incógnita; `?pd=0`/`?nav=0` desligam). O fundo do título é animado — a assinatura usa tolerância alta. Ao voltar ao título o destaque leva ~0,8 s para reaparecer.
+- **Mudança de comportamento na tela inicial:** Start do gamepad e Voltar do remoto não "pausam" mais ali (antes clicavam em (60,416), que no título é o botão SOUND).
+- Para testar na TV: gerar `.ipk` **a partir da branch `wip/title-focus`** (subir versão em `src/webos/appinfo.json`); se ruim/lento, abrir com `?nav=0`.
+
 ## Funcionalidades implementadas
 
 - **Carregamento offline via `file://`**: o Ruffle (`ruffle.js`), o WebAssembly e o SWF são embutidos como `data:` URLs em `data/wasm.js` e `data/swf.js` (não há fetch/XHR de arquivos locais). Teste: abre e inicia o jogo em ~3 s no Chromium headless.

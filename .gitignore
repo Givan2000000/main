@@ -28,3 +28,8 @@ dev/*.log
 Thumbs.db
 .vscode/
 .idea/
+
+dev/headless/shots/
+dev/headless/node_modules/
+dev/headless/refs.json
+dev/headless/package*.json
