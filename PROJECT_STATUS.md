@@ -24,6 +24,7 @@ Regras permanentes em [`CLAUDE.md`](CLAUDE.md); histórico em [`CHANGELOG.md`](C
 ## Teste de viabilidade: navegação por foco só na tela inicial (branch `wip/title-focus`)
 
 - **Resultado em Chromium headless: viável.** A tela inicial é reconhecida por 24 amostras de cor (pré-carga e as outras 9 telas pontuam 0–0,17; título 0,92–1,0). Destaque, ↑/↓, A e cursor virtual funcionam (`dev/headless/navtest.mjs`).
+- **Leitura de pixels só nos menus:** ao reconhecer a partida (painel lateral; 33 capturas em temas diferentes = 1,0; demais telas = 0,0) a leitura para de vez; medido: 0 leituras durante a partida. Motivo de poder parar sem retomar: o jogo só volta ao título recarregando o app. **Limite:** o `preserveDrawingBuffer` continua ligado na partida (só `?pd=0` o desliga, junto com a navegação).
 - **Limitações/riscos:** nunca rodado na TV (custo de `preserveDrawingBuffer` + leitura de ~2,5 Hz no Chromium 94 é a incógnita; `?pd=0`/`?nav=0` desligam). O fundo do título é animado — a assinatura usa tolerância alta. Ao voltar ao título o destaque leva ~0,8 s para reaparecer.
 - **Mudança de comportamento na tela inicial:** Start do gamepad e Voltar do remoto não "pausam" mais ali (antes clicavam em (60,416), que no título é o botão SOUND).
 - Para testar na TV: gerar `.ipk` **a partir da branch `wip/title-focus`** (subir versão em `src/webos/appinfo.json`); se ruim/lento, abrir com `?nav=0`.

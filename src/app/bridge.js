@@ -62,19 +62,27 @@ function grab(){                                  // devolve RGBA (150x112) do p
 var NAV_ON=!/[?&]nav=0/.test(location.search);
 var TITLE_SIG=[[298,230,253,197,0],[386,314,251,197,0],[310,278,189,0,128],[314,374,255,9,106],[254,322,255,240,0],[218,342,255,240,0],[378,266,251,197,0],[254,254,255,240,0],[70,238,255,161,25],[162,406,60,60,60],[78,282,254,162,25],[338,234,251,197,0],[198,206,88,190,29],[238,70,255,208,21],[278,370,255,9,106],[226,22,133,218,254],[274,22,127,216,254],[58,402,44,79,101],[94,406,41,84,102],[386,30,111,211,254],[350,22,117,210,253],[206,394,227,227,227],[354,294,189,0,128],[202,290,254,103,180]];                                  // [x,y,r,g,b] em coords do palco; tolerância 36 por canal
 var TITLE_BTNS=[{n:'START GAME',x:506,y:136},{n:'HIGH SCORES',x:506,y:193},{n:'HOW TO PLAY',x:506,y:251}];   // MORE GAMES fica de fora (abre site externo)
-var nav={on:false,hits:0,idx:0,block:0,score:0,el:null};
-function titleScore(d){
+var GAME_SIG=[[46,334,31,32,88],[94,414,255,142,68],[62,338,31,32,88],[30,414,255,142,68],[50,418,248,164,96],[70,418,255,255,255],[54,378,31,32,88],[82,282,254,209,146],[62,294,254,209,146],[30,282,254,209,146],[42,294,254,209,146],[98,290,254,209,146],[26,298,254,209,146],[38,310,56,131,241],[74,306,56,131,241],[58,322,56,131,241]];   // painel lateral da partida (igual em todos os temas)
+var nav={on:false,hits:0,idx:0,block:0,score:0,el:null,game:false,ghits:0,gscore:0,navTimer:0};
+function sigScore(d,sig){
   var ok=0;
-  for(var i=0;i<TITLE_SIG.length;i++){var q=TITLE_SIG[i],o=((q[1]>>2)*GRW+(q[0]>>2))*4;
+  for(var i=0;i<sig.length;i++){var q=sig[i],o=((q[1]>>2)*GRW+(q[0]>>2))*4;
     if(Math.abs(d[o]-q[2])<=36&&Math.abs(d[o+1]-q[3])<=36&&Math.abs(d[o+2]-q[4])<=36)ok++}
-  return ok/TITLE_SIG.length;
+  return ok/sig.length;
 }
+/* Leitura de pixels só nos menus: ao reconhecer a PARTIDA (3 leituras seguidas), para de ler de vez.
+   (O jogo não volta ao título sem recarregar o app, então não há o que reconhecer depois disso.) */
 function navScan(){
-  if(!NAV_ON||!cv)return;
+  if(!NAV_ON||!cv||nav.game)return;
   var d=grab();if(!d)return;
-  nav.score=titleScore(d);
+  nav.score=sigScore(d,TITLE_SIG);
   nav.hits=nav.score>=.85?Math.min(3,nav.hits+1):Math.max(0,nav.hits-1);
   nav.on=nav.hits>=2;
+  if(nav.score<.5){                                  // não é o título: pode ser a partida?
+    nav.gscore=sigScore(d,GAME_SIG);
+    nav.ghits=nav.gscore>=.85?nav.ghits+1:0;
+    if(nav.ghits>=3){nav.game=true;nav.on=false;nav.hits=0;clearInterval(nav.navTimer);log('nav: partida detectada — leitura de pixels pausada')}
+  }else nav.ghits=0;
 }
 function navMove(dir){cur.active=0;nav.idx=(nav.idx+dir+TITLE_BTNS.length)%TITLE_BTNS.length}
 function navActivate(now){var b=TITLE_BTNS[nav.idx];nav.hits=0;nav.on=false;nav.block=now+900;tapAt(b.x,b.y)}
@@ -90,7 +98,7 @@ function navDraw(now){
   nav.el.style.display='block';nav.el.style.width=w+'px';nav.el.style.height=h+'px';
   nav.el.style.transform='translate('+(r.x+b.x*r.s-w/2)+'px,'+(r.y+b.y*r.s-h/2)+'px)';
 }
-setInterval(navScan,400);
+nav.navTimer=setInterval(navScan,400);
 
 /* ---------------- avisos na tela ---------------- */
 var toastT=0;
