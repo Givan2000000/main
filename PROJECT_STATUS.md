@@ -1,12 +1,25 @@
 # PROJECT_STATUS — bombitport
 
-Última atualização: 2026-12-16 · versão do app: **1.0.0** · id webOS: `com.heroarena.bombit2`
+Última atualização: 2026-12-17 · versão do app: **1.0.0** (sem mudanças de jogo desde o 1º commit) · id webOS: `com.heroarena.bombit2`
 Este arquivo existe para que o trabalho continue em **outra sessão ou outra conta** sem depender de arquivos de uma conversa específica. Leia também [`docs/SCREENS.md`](docs/SCREENS.md).
 
 ## Última versão testada na TV
 
 **Nenhuma.** O primeiro `.ipk` deste projeto (`dist/com_heroarena_bombit2_1_0_0_all.ipk`) ainda não foi instalado na TV. Tudo foi validado só em Chromium headless (WebGL por software, ~9 fps, muito mais lento que a TV).
 Referência do outro projeto do autor (repositório `bomb-it-remake`): TV LG 55UR8750PSA, webOS 23, Chromium 94; o motor three.js abriu nela; instalar um pacote com **mesmo id e versão menor** que o já instalado resultou em "instala mas não abre".
+
+## Descobertas da sessão de 2026-12-17 (validadas em Chromium headless)
+
+- **Pausa**: clicar em PAUSE (60,416) pausa (mostra a tela de Power-ups translúcida) e **clicar de novo retoma**. Hipótese anterior confirmada.
+- **Fim de partida**: "YOU LOSE" → tela **"YOUR SCORE"** (bônus + LEVEL SCORE/TOTAL SCORE) com **um único botão, RESTART LEVEL ≈ (300,391)** (lido na captura 960×720 em ~(480,625)/1,6; **falta confirmar clicando** — o clique feito na sessão acertou o mapa, não o botão). Reinicia a fase com mapa novo. **Não há botão de voltar ao menu**: será preciso criar um (ex.: recarregar o app).
+- Ainda **não vistas**: tela de vitória/"próxima fase" e entrada de nome no ranking.
+- O jogo mostra uma tela de **pré-carga (barra de bombas, %)** antes do título; é uma tela a reconhecer/ignorar.
+- Ambiente de teste sem browser: `npm i @sparticuz/chromium playwright-core` entrega um Chromium (158) que roda o app (WebGL por SwiftShader, fluido). Cada comando do container tem limite de ~300 s.
+- Branch **`wip/pixel-grab`** (não mesclada na `main`): `__bomb.grab()` devolve miniatura 150×112 do palco (força `preserveDrawingBuffer`; `?pd=0` desliga). Base do reconhecimento de tela; **impacto de desempenho no Chromium 94 da TV desconhecido**. Referências de miniaturas por tela foram capturadas só localmente (não versionadas); a referência de "score" daquela captura não é confiável e deve ser refeita.
+
+## Fluxo de trabalho / continuidade
+
+Regras permanentes em [`CLAUDE.md`](CLAUDE.md); histórico em [`CHANGELOG.md`](CHANGELOG.md). Sincronizar com `tools/sync.sh`.
 
 ## Funcionalidades implementadas
 
@@ -63,6 +76,8 @@ Referência do outro projeto do autor (repositório `bomb-it-remake`): TV LG 55U
 - Qualidade padrão do Ruffle `medium` (`?q=` altera) para aliviar a GPU da TV.
 
 ## Próximas tarefas recomendadas
+
+**Próxima tarefa (ordem de execução):** (a) confirmar o clique em RESTART LEVEL e criar um jeito de voltar ao menu; (b) retomar a branch `wip/pixel-grab` → assinaturas por tela + tabela de botões + foco/destaque; (c) atualizar docs, subir versão e gerar `.ipk`; (d) instalar na TV (você) e medir FPS.
 
 1. Instalar `dist/*.ipk` na TV e ler o painel de diagnóstico (se algo falhar, a última linha mostra a etapa); medir FPS.
 2. Rodar o fluxo completo até o fim de uma partida e **capturar/mapear** todas as telas restantes (resultado, game over, vitória, ranking, retomar da pausa) → atualizar `docs/SCREENS.md`.

@@ -92,6 +92,10 @@ Esquemas do jogo original: **1 jogador** = setas + Espaço; **2 jogadores** = J1
 
 Resumo: build e empacotamento reproduzíveis; jogo roda no Ruffle com controle e cursor virtual em testes headless; **falta** validar na TV e implementar a navegação por destaque de botões. Detalhes em [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
+## Continuidade entre sessões
+
+O projeto é desenvolvido em várias sessões/contas do Claude. As regras (commits, checkpoints a cada ~30 min, backup antes de acabar o limite, segurança) estão em [`CLAUDE.md`](CLAUDE.md); estado e próxima tarefa em [`PROJECT_STATUS.md`](PROJECT_STATUS.md); histórico em [`CHANGELOG.md`](CHANGELOG.md). Sincronização segura: `GITHUB_TOKEN=... tools/sync.sh checkpoint "mensagem"` (o token nunca é gravado).
+
 ## Avisos
 
 - `1123.swf` (Bomb It 2, © Spil Games / AGAME.COM) é conteúdo de terceiros fornecido pelo autor para uso pessoal; mantenha o repositório **privado**.
