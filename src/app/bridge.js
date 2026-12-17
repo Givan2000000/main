@@ -36,6 +36,26 @@ function tapAt(gx,gy){ptr('pointermove',gx,gy);setTimeout(function(){ptr('pointe
 var PAUSE_BTN=[60,416];                          // botão PAUSE da partida (só existe com mouse no jogo original)
 function pause(){tapAt(PAUSE_BTN[0],PAUSE_BTN[1])}
 
+/* ---------------- leitura de pixels do palco (reconhecimento de tela) ---------------- */
+var GRW=150,GRH=112,gctx=null;                    // miniatura do palco (1/4 de 600x450)
+function patchWebGL(){                            // sem isso o canvas WebGL vem em branco ao ser lido (limpa após exibir)
+  if(/[?&]pd=0/.test(location.search))return;
+  var gc=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(t,o){
+    if(typeof t==='string'&&t.indexOf('webgl')===0)o=Object.assign({},o||{},{preserveDrawingBuffer:true});
+    return gc.call(this,t,o);
+  };
+}
+function grab(){                                  // devolve RGBA (150x112) do palco, ou null
+  if(!cv||!cv.width)return null;
+  try{
+    if(!gctx){var c=document.createElement('canvas');c.width=GRW;c.height=GRH;gctx=c.getContext('2d',{willReadFrequently:true});gctx.imageSmoothingEnabled=true}
+    var R=cv.getBoundingClientRect(),k=cv.width/R.width,s=stageRect();
+    gctx.drawImage(cv,(s.x-R.left)*k,(s.y-R.top)*k,GW*s.s*k,GH*s.s*k,0,0,GRW,GRH);
+    return gctx.getImageData(0,0,GRW,GRH).data;
+  }catch(e){return null}
+}
+
 /* ---------------- avisos na tela ---------------- */
 var toastT=0;
 function toast(t,ms){var e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(function(){e.style.opacity=0},ms||2600)}
@@ -140,6 +160,7 @@ function startRuffle(){
     if(/ruffle_web.*\.wasm/.test(s)){WebAssembly.validate=_validate;window.fetch=_fetch;log('4) wasm embutido entregue ao Ruffle');return _fetch(window.__WASM_URL)}
     return _fetch.apply(window,arguments);
   };
+  patchWebGL();
   window.RufflePlayer=window.RufflePlayer||{};
   window.RufflePlayer.config={publicPath:'./',autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,letterbox:'on',scale:'showAll',forceScale:true,
     warnOnUnsupportedContent:false,logLevel:'warn',quality:/[?&]q=(\w+)/.test(location.search)?RegExp.$1:'medium',contextMenu:'off',showSwfDownload:false};
@@ -179,5 +200,5 @@ function ready(){
 if(typeof WebAssembly!=='object'){$('stmsg').textContent='Este aparelho nao suporta WebAssembly.'}
 else if(!window.RufflePlayer||!window.__WASM_URL||!window.__SWF_URL){log('ERRO: arquivos do jogo incompletos',1)}
 else ready();
-window.__bomb={get scheme(){return scheme},toggleScheme:toggleScheme,pause:pause,tapAt:tapAt,cur:cur,sendKey:sendKey};
+window.__bomb={grab:grab,get scheme(){return scheme},toggleScheme:toggleScheme,pause:pause,tapAt:tapAt,cur:cur,sendKey:sendKey};
 })();
