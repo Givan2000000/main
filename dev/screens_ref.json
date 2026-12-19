@@ -1,0 +1,11 @@
+{
+ "title":      {"files":["01_title","02b_title","04b_title"]},
+ "highscores": {"files":["02_highscores"]},
+ "controls":   {"files":["03_controls"]},
+ "powerups":   {"files":["04_powerups"]},
+ "settings":   {"files":["05_settings","06b_settings_closed"]},
+ "dropdown":   {"files":["06_dropdown"]},
+ "charselect": {"files":["07_charselect"]},
+ "game":       {"files":["08_game"],"region":[0,0,108,450]},
+ "pause":      {"files":["09_pause"]}
+}

@@ -1,0 +1,35 @@
+# dependências e cache
+node_modules/
+__pycache__/
+*.pyc
+.cache/
+
+# saídas geradas (reconstruídas por `npm run build` / `npm run ipk`)
+build/
+dist/
+*.ipk
+
+# capturas de exploração geradas pelos scripts em dev/ (as de referência ficam em docs/screens/)
+shots/
+dev/shots/
+dev/*.log
+*.log
+
+# segredos e credenciais — nunca versionar
+.env
+.env.*
+*.pem
+*.key
+*token*
+*secret*
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+dev/headless/shots/
+dev/headless/node_modules/
+dev/headless/refs.json
+dev/headless/package*.json

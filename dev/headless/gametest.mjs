@@ -1,0 +1,31 @@
+import {launch} from './lib.mjs';
+const {b,page}=await launch();
+await page.addInitScript(()=>{
+  const mk=()=>({pressed:false,value:0});
+  window.__pad={id:'fake',index:0,connected:true,mapping:'standard',buttons:Array.from({length:17},mk),axes:[0,0,0,0]};
+  navigator.getGamepads=()=>[window.__pad,null,null,null];
+  window.__reads=0;const d=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(){window.__reads++;return d.apply(this,arguments)};
+});
+const press=async(i,ms=160)=>{await page.evaluate(i=>{__pad.buttons[i].pressed=true;__pad.buttons[i].value=1},i);await page.waitForTimeout(ms);await page.evaluate(i=>{__pad.buttons[i].pressed=false;__pad.buttons[i].value=0},i);await page.waitForTimeout(500)};
+const st=()=>page.evaluate(()=>({titleOn:__bomb.nav.on,game:__bomb.nav.game,tScore:+__bomb.nav.score.toFixed(2),gScore:+(__bomb.nav.gscore||0).toFixed(2),reads:__reads}));
+await page.goto('http://localhost:8080/?auto=1');
+await page.waitForFunction(()=>window.__ready,{timeout:60000});
+await page.evaluate(()=>{document.getElementById('dbg').remove();document.getElementById('toast').style.display='none'});
+await page.waitForFunction(()=>__bomb.nav.on,{timeout:30000});
+console.log('1. título        ',JSON.stringify(await st()));
+await press(0,200); await page.waitForTimeout(2500);
+console.log('2. configurações ',JSON.stringify(await st()));
+await page.evaluate(()=>__bomb.tapAt(405,425)); await page.waitForTimeout(2500);
+console.log('3. escolha pers. ',JSON.stringify(await st()));
+await page.evaluate(()=>{__bomb.sendKey('keydown','Space');setTimeout(()=>__bomb.sendKey('keyup','Space'),80)});
+await page.waitForFunction(()=>__bomb.nav.game,{timeout:15000}).then(()=>console.log('4. partida detectada: SIM'),()=>console.log('4. partida detectada: NÃO (falhou)'));
+const a=await st(); console.log('   logo após       ',JSON.stringify(a));
+await page.waitForTimeout(8000);
+const c=await st(); console.log('5. 8 s depois     ',JSON.stringify(c));
+console.log('   leituras durante a partida (deve ser 0):',c.reads-a.reads);
+// o jogo continua jogável: pausa por Start
+await page.evaluate(()=>{__pad.buttons[9].pressed=true});await page.waitForTimeout(200);await page.evaluate(()=>{__pad.buttons[9].pressed=false});await page.waitForTimeout(1200);
+await page.screenshot({path:'shots/gt_pause.png',clip:{x:160,y:0,width:960,height:720}});
+console.log('6. Start na partida ainda pausa (ver gt_pause.png)');
+await b.close();

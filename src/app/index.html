@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bomb It 2</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d6fb8;font-family:"Trebuchet MS",Verdana,sans-serif}
+body{background:radial-gradient(ellipse at 50% 40%,#46b6f2 0%,#1d78c4 55%,#0e4a86 100%)}
+#box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 4 / 3));height:min(100vh,calc(100vw * 3 / 4));background:#000;box-shadow:0 0 60px #0008}
+#box ruffle-player{display:block;width:100%;height:100%}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;z-index:90;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px #0009)}
+#toast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:95;pointer-events:none;background:#0b1636e8;color:#fff;border:3px solid #ffd60a;border-radius:16px;padding:10px 26px;font:bold 26px "Trebuchet MS",Verdana,sans-serif;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw;text-align:center}
+#splash{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#46b6f2 0%,#1d78c4 55%,#0e4a86 100%);text-shadow:0 3px 0 #0b3a6e,0 0 12px #0b3a6e}
+#splash h1{margin:0 0 6px;font-size:84px;letter-spacing:3px;color:#ffe45e;text-shadow:0 5px 0 #8a4a00,0 0 18px #0b3a6e}
+#splash .st{font-size:34px;margin:18px 0 6px;min-height:44px}
+#splash .hint{font-size:21px;line-height:1.55;color:#e6f6ff;margin-top:20px;max-width:1100px}
+#splash .hint b{color:#ffe45e}
+#bar{width:520px;height:16px;border:3px solid #fff;border-radius:12px;margin-top:6px;overflow:hidden;background:#0b3a6e}
+#bar i{display:block;height:100%;width:0;background:#7dff8a;transition:width .3s}
+.blink{animation:bl 1s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</head>
+<body>
+<div id="dbg" style="position:fixed;left:0;top:0;right:0;z-index:99999;background:#000d;color:#7dff8a;font:15px/1.3 monospace;padding:5px 10px;pointer-events:none"></div>
+<script>
+(function(){var d=document.getElementById('dbg'),t0=Date.now(),bad=0;
+function log(m,e){if(e)bad=1;var l=document.createElement('div');l.style.color=e?'#ff6b6b':'#7dff8a';l.textContent=((Date.now()-t0)/1000).toFixed(1)+'s  '+m;d.appendChild(l)}
+var trail=[];
+try{var prev=JSON.parse(localStorage.getItem('bomb_trail')||'[]');if(prev.length){var pl=document.createElement('div');pl.style.color='#ffd60a';pl.textContent='EXECUCAO ANTERIOR parou em: '+prev.slice(-3).join('  >>  ');d.appendChild(pl)}}catch(x){}
+function keep(m){try{trail.push(m);if(trail.length>40)trail.shift();localStorage.setItem('bomb_trail',JSON.stringify(trail))}catch(x){}}
+var _log=log;log=function(m,e){_log(m,e);keep(((Date.now()-t0)/1000).toFixed(1)+'s '+m)};
+var hbEl=document.createElement('div');hbEl.style.color='#7dd3ff';
+window.__hb=function(t){if(!hbEl.parentNode)d.appendChild(hbEl);hbEl.textContent='batimento: '+t;keep(((Date.now()-t0)/1000).toFixed(1)+'s hb '+t)};
+window.__log=log;window.__bad=function(){return bad};
+log('DIAGNOSTICO Bomb It 2 (Ruffle) v1.0.3 modo seguro');
+log('1) HTML carregou | '+navigator.userAgent);
+log('tela '+screen.width+'x'+screen.height+' dpr '+devicePixelRatio+' janela '+innerWidth+'x'+innerHeight+' | gamepads: '+(navigator.getGamepads?'sim':'nao'));
+window.addEventListener('error',function(e){log('ERRO: '+e.message+' em '+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno,1)},true);
+window.addEventListener('unhandledrejection',function(e){log('PROMISE: '+(e.reason&&e.reason.message||e.reason),1)});
+try{var c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');
+  if(g){var x=g.getExtension('WEBGL_debug_renderer_info');log('2) '+(g.getParameter(g.VERSION))+(x?' | GPU: '+g.getParameter(x.UNMASKED_RENDERER_WEBGL):''))}
+  else log('2) NENHUM WebGL disponivel',1)}catch(ex){log('2) WebGL falhou: '+ex.message,1)}
+log('memoria: deviceMemory '+(navigator.deviceMemory||'?')+' GB'+(performance.memory?' | limite heap JS '+(performance.memory.jsHeapSizeLimit/1048576).toFixed(0)+' MB':''));
+log('WebAssembly: '+(typeof WebAssembly==='object'?'sim':'NAO'),typeof WebAssembly!=='object');
+setTimeout(function(){if(!bad&&window.__ready){var k=d.children;for(var i=k.length-1;i>=0;i--)if(k[i]!==hbEl)k[i].style.display='none'}},14000);
+})();
+</script>
+<div id="box"></div>
+<svg id="cur" viewBox="0 0 34 34"><path d="M4 2 L4 26 L10 21 L14 31 L19 29 L15 20 L23 20 Z" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/></svg>
+<div id="toast"></div>
+<div id="splash">
+  <h1>BOMB IT 2</h1>
+  <div id="bar"><i id="barfill"></i></div>
+  <div class="st" id="stmsg">Carregando…</div>
+  <div class="hint" id="hint"></div>
+</div>
+<script>
+(function(){
+var files=['ruffle.js','data/wasm.js','data/swf.js','bridge.js'],labels=['Ruffle (emulador Flash)','motor WebAssembly','jogo','controles'],i=0,fill=document.getElementById('barfill'),msg=document.getElementById('stmsg');
+function next(){
+  if(i>=files.length){return;}
+  var f=files[i],t=Date.now(),s=document.createElement('script');
+  msg.textContent='Carregando '+labels[i]+'…';fill.style.width=Math.round(i/files.length*100)+'%';
+  s.onload=function(){window.__log&&__log('3) carregado '+f+' ('+((Date.now()-t)/1000).toFixed(1)+'s)');i++;next()};
+  s.onerror=function(){window.__log&&__log('ERRO: nao carregou '+f,1);msg.textContent='Erro ao carregar '+f};
+  s.src=f;document.body.appendChild(s);
+}
+setTimeout(next,60);
+})();
+</script>
+</body>
+</html>

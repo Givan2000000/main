@@ -1,0 +1,14 @@
+import {launch} from './lib.mjs';
+const {b,page}=await launch();
+page.on('pageerror',e=>console.log('PAGEERR',e.message));
+await page.goto('http://localhost:8080/?auto=1');
+await page.waitForFunction(()=>window.__ready,{timeout:60000});
+await page.evaluate(()=>{document.getElementById('dbg').remove();document.getElementById('toast').style.display='none'});
+await page.waitForFunction(()=>__bomb.nav.screen==='title',{timeout:60000}); await page.waitForTimeout(700);
+const shot=n=>page.screenshot({path:`shots/${n}.png`,clip:{x:160,y:0,width:960,height:720}});
+const tap=async(x,y,w=1000)=>{await page.evaluate(([x,y])=>__bomb.tapAt(x,y),[x,y]);await page.waitForTimeout(w)};
+await tap(505,135,1800); await shot('s34_a');
+await tap(343,219); await shot('s34_p3');
+await tap(409,219); await shot('s34_p4');
+await tap(277,219); await shot('s34_p2');
+await b.close();

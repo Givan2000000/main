@@ -1,0 +1,11 @@
+import {launch} from './lib.mjs';
+const {b,page}=await launch();
+await page.goto('http://localhost:8080/?auto=1');
+await page.waitForFunction(()=>window.__ready,{timeout:60000});
+await page.evaluate(()=>{document.getElementById('dbg').remove();window.__marker=1});
+const cdp=await page.context().newCDPSession(page);
+const key=async()=>{for(const t of ['rawKeyDown','keyUp'])await cdp.send('Input.dispatchKeyEvent',{type:t,windowsVirtualKeyCode:405,nativeVirtualKeyCode:405,key:'Yellow',code:'Yellow'});await page.waitForTimeout(300)};
+await key(); console.log('1º amarelo -> toast:',await page.evaluate(()=>document.getElementById('toast').textContent),'| recarregou:',!(await page.evaluate(()=>window.__marker)));
+await key(); await page.waitForTimeout(2500);
+console.log('2º amarelo -> recarregou:',await page.evaluate(()=>!window.__marker).catch(()=>'navegando'));
+await b.close();

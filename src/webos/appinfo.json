@@ -1,0 +1,12 @@
+{
+  "id": "com.heroarena.bombit2",
+  "version": "1.0.3",
+  "vendor": "Independent",
+  "type": "web",
+  "main": "index.html",
+  "title": "Bomb It 2",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#1d78c4",
+  "requiredACG": []
+}
